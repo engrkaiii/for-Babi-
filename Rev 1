@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#cbb9e8">
+<title>A Little World for Babi ♡</title>
+<style>
+:root{--pink:#cbb9e8;--deep:#985b75;--ink:#704d5c;--pale:#cbb9e8;--line:#f1d5e0;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--pale);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+.locked{overflow:hidden}.locked>header,.locked>main,.locked>#musicBtn{display:none!important}
+
+/* Password Gate */
+#passwordGate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 18%,#fff 0,#ffe9f0 48%,#f9d5e2 100%);position:relative;z-index:10}
+#passwordGate .gate-card{width:min(100%,420px);background:#ffffffe6;border:1px solid #f1d5e0;border-radius:25px;padding:34px 25px;text-align:center;box-shadow:0 15px 45px #a65c7620}
+.pass-wrap{position:relative;margin:12px 0}
+#passwordGate input{width:100%;padding:14px 44px 14px 16px;border:1px solid #e9c5d4;border-radius:13px;background:#fff9fb;color:#704d5c;text-align:center;font-size:17px;letter-spacing:1px;outline:none}
+#passwordGate input:focus{border-color:#d987a5;box-shadow:0 0 0 3px #d987a522}
+.toggle-pass{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;color:#a85f7c}
+#passwordError{min-height:20px;color:#b45c7b;font:13px Arial,sans-serif;margin-top:10px}
+
+/* Floating Hearts */
+.hearts-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floating-heart{position:absolute;bottom:-30px;color:#e79bb7;opacity:0;animation:floatUp linear forwards}
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0deg);opacity:0}
+  15%{opacity:.55}
+  85%{opacity:.4}
+  100%{transform:translateY(-110vh) rotate(25deg);opacity:0}
+}
+
+/* Music Button */
+#musicBtn{position:fixed;top:16px;right:16px;z-index:20;background:#ffffffeb;border:1px solid var(--line);color:#a85f7c;border-radius:99px;padding:9px 15px;font:12px Arial,sans-serif;cursor:pointer;box-shadow:0 5px 15px #a65c7618;display:flex;align-items:center;gap:6px}
+#musicBtn:hover{background:#fff0f5}
+
+button{font:inherit}
+.hero{min-height:88vh;display:grid;place-items:center;text-align:center;padding:60px 20px;background:radial-gradient(circle at 50% 18%,#fff 0,#ffe9f0 48%,#f9d5e2 100%);position:relative;overflow:hidden;z-index:1}
+.hero:before,.hero:after{content:"♡";position:absolute;color:#e7afc3;font-size:100px;opacity:.35}
+.hero:before{left:7%;top:12%;transform:rotate(-18deg)}.hero:after{right:8%;bottom:12%;transform:rotate(16deg)}
+.hero-inner{max-width:650px;position:relative;z-index:1}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#b87993}
+h1{font-size:clamp(48px,10vw,82px);font-weight:400;line-height:1;margin:18px 0;color:#a85f7c}
+h2{font-size:clamp(26px,5vw,36px);font-weight:400;color:#a85f7c;margin:8px 0 12px}
+p{line-height:1.8}.intro{max-width:470px;margin:0 auto 26px;color:#936e7d;font-size:16px}
+.btn{display:inline-block;border:0;border-radius:99px;background:var(--pink);color:white;padding:13px 23px;cursor:pointer;box-shadow:0 7px 20px #d987a544;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.03)}
+
+main{max-width:920px;margin:auto;padding:35px 18px 60px;position:relative;z-index:1}.center{text-align:center}.sub{font:13px Arial,sans-serif;color:#a27b89}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:25px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 7px 24px #a65c7610}
+.card .emoji{font-size:30px}.card h3{margin:10px 0 5px;font-size:20px;font-weight:400;color:#a85f7c}.card p{font:13px/1.6 Arial,sans-serif;color:#9b7b87;margin:0 0 12px}
+.linkbtn{border:0;background:none;padding:0;color:#b56e89;text-decoration:underline;cursor:pointer;font:13px Arial,sans-serif}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;line-height:1.8;animation:fade .3s}
+.panel.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.panel h3{font-weight:400;color:#a85f7c;font-size:25px;margin:0 0 10px}
+.soft{background:#ffebf2;border-radius:20px;padding:32px 20px;margin:28px 0;text-align:center}
+.choices button{display:block;width:100%;text-align:left;padding:13px 15px;margin:9px 0;border:1px solid var(--line);border-radius:13px;background:#fff8fa;color:#805365;cursor:pointer}
+.choices button:hover{background:#ffe5ee}.choices button:disabled{cursor:default;opacity:.8}
+
+.open-when-section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 20px;margin:28px 0;text-align:center}
+.open-when-section h3{font-weight:400;color:#a85f7c;font-size:25px;margin:0 0 6px}
+.open-when-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.open-when-grid button{padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#fff8fa;color:#805365;cursor:pointer;transition:.2s;font-size:14px}
+.open-when-grid button:hover{background:#ffe5ee;transform:translateY(-1px)}
+#openWhenMessage{background:#ffebf2;border-radius:14px;padding:18px;margin-top:14px;color:#704d5c;line-height:1.7;min-height:60px;display:grid;place-items:center}
+
+.foot{text-align:center;padding:35px 15px 15px;color:#b68b9b;font:10px Arial,sans-serif;letter-spacing:2px}
+.heart{font-size:54px;background:none;border:0;cursor:pointer;animation:beat 1.3s infinite}@keyframes beat{50%{transform:scale(1.12)}}
+@media(max-width:560px){.grid,.open-when-grid{grid-template-columns:1fr}.hero{min-height:80vh}.card{padding:18px}}
+</style>
+</head>
+<body class="locked">
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- Soft Background Music (Built-in Gentle Melody) -->
+<button id="musicBtn" type="button" onclick="toggleMusic()">🎵 Play Music</button>
+
+<div id="passwordGate">
+  <form class="gate-card" id="passwordForm">
+    <div style="font-size:34px;color:#b99add;margin-bottom:12px">♡ ✿ ♡</div>
+    <div class="eyebrow">A little surprise awaits</div>
+    <h1 style="font-size:43px;margin:13px 0">For my Babi</h1>
+
+    <p class="intro" style="font-size:14px">
+      A tiny secret before you enter...<br>
+      Can you guess our special code? 💜
+    </p>
+
+    <label for="babiPassword" class="sub">Enter the password</label>
+    <div class="pass-wrap">
+      <input id="babiPassword" type="password" placeholder="Type password..." autocomplete="off" required>
+      <button type="button" class="toggle-pass" onclick="togglePassVisibility()" aria-label="Show password">👁️</button>
+    </div>
+
+    <button class="btn" type="submit" style="width:100%">
+      Unlock my surprise ♡
+    </button>
+
+    <p id="passwordError" role="alert"></p>
+  </form>
+</div>
+
+<header class="hero">
+ <div class="hero-inner">
+  <div style="font-size:30px;color:#d18ca6">♡ ✿ ♡</div>
+  <div class="eyebrow">A little surprise for</div>
+  <h1>My Babi</h1>
+  <p class="intro">I made a little corner of the internet just for you. Because you deserve something as special as you are. ♡</p>
+  <button class="btn" type="button" onclick="document.getElementById('surprises').scrollIntoView()">Open your surprise ♡</button>
+  <div style="margin-top:28px;color:#d18ca6;font-size:22px">♡ ✧ ♡</div>
+ </div>
+</header>
+
+<main id="surprises">
+ <section class="center">
+  <div class="eyebrow">Made with love</div><h2>A world just for you</h2>
+  <p class="sub">Explore every little surprise, babi.</p>
+ </section>
+
+ <section class="grid">
+  <article class="card"><div class="emoji">💌</div><h3>A letter for you</h3><p>A little something straight from my heart.</p><button class="linkbtn" type="button" onclick="showPanel('letter')">Read my letter →</button></article>
+  <article class="card"><div class="emoji">🎀</div><h3>Secret messages</h3><p>Little reminders for whenever you need them.</p><button class="linkbtn" type="button" onclick="showPanel('secrets');nextSecret()">Unlock a secret →</button></article>
+  <article class="card"><div class="emoji">💕</div><h3>Love quiz</h3><p>Let's see how well you know us.</p><button class="linkbtn" type="button" onclick="showPanel('quiz');startQuiz()">Play with me →</button></article>
+  <article class="card"><div class="emoji">🌷</div><h3>A tiny surprise</h3><p>One more reason to smile today.</p><button class="linkbtn" type="button" onclick="showPanel('surprise')">Find out →</button></article>
+ </section>
+
+ <section id="letter" class="panel">
+  <h3>To my Babi, 💌</h3>
+  <p>Babi, I hope you know how much you mean to me. I may not always find the perfect words to express how much I love you, but I hope my actions remind you every day that you are special to me.</p>
+  <p>Hindi ko nasasabi sa'yo palagi pero I'm truly blessed to have you, baby. I hope na palagi mong naaalala na mahal na mahal kita.</p>
+  <p>Thank you for being my favorite person, my happiness, and one of the most beautiful parts of my life. If I could choose all over again, I'd still choose you everyday.</p>
+  <p>I love you so much, my Reign.</p>
+  <p style="text-align:right;color:#b56e89;font-style:italic">Forever yours, ♡</p>
+ </section>
+
+ <section id="secrets" class="panel">
+  <h3>Secret Message ♡</h3><p id="secretText"></p>
+  <button class="btn" type="button" onclick="nextSecret()">Another message ♡</button>
+ </section>
+
+ <section id="quiz" class="panel">
+  <h3>How well do you know us? 💗</h3><p id="question"></p><div class="choices" id="choices"></div><p id="feedback" aria-live="polite"></p><button class="btn" type="button" id="nextQ" style="display:none" onclick="nextQuestion()">Next question →</button>
+ </section>
+
+ <section id="surprise" class="panel center">
+  <div style="font-size:42px">🌷💗🌷</div><h3>You are my favorite surprise.</h3>
+  <p>And here's a little promise: Your favorite person is currently accepting unlimited kisses, cuddles, and a few extra-special requests. No need to book an appointment. HAHAHA. 😏💗</p>
+  <div style="font-size:30px">❤️</div>
+ </section>
+
+ <section class="soft">
+  <div class="eyebrow">A little game</div><h2>Send me some love ♡</h2>
+  <p class="sub">Tap the heart as many times as you want!</p>
+  <button class="heart" type="button" onclick="sendLove()" aria-label="Send a heart">💗</button>
+  <div id="loveCount" class="sub">Love sent: 0</div><p class="sub" id="loveNote">Every little tap is a hug from me.</p>
+ </section>
+
+ <section class="open-when-section">
+  <h3>Open when you're... 🎀</h3>
+  <p class="sub">Choose a little envelope, babi. ♡</p>
+  <div class="open-when-grid">
+    <button type="button" onclick="openWhen('miss')">🥺 Open when you miss me</button>
+    <button type="button" onclick="openWhen('sad')">☹️ Open when you're sad</button>
+    <button type="button" onclick="openWhen('mad')">😡 Open when you're mad at me</button>
+    <button type="button" onclick="openWhen('sleep')">🌙 Open when you can't sleep</button>
+    <button type="button" onclick="openWhen('kiss')">💋 Open when you need kisses</button>
+    <button type="button" onclick="openWhen('naughty')">😏 Open when you're feeling naughty</button>
+  </div>
+  <div id="openWhenMessage">Pick an envelope, babi. 💌</div>
+ </section>
+
+ <section class="center" style="padding:20px 5px">
+  <div style="font-size:25px;color:#d18ca6">୨୧</div><h2>That's not all, Babi...</h2>
+  <p class="sub" style="max-width:510px;margin:0 auto">This little website is just one of the many ways I want to remind you how much I love you.</p>
+  <p style="font-size:22px;color:#b56e89;font-style:italic">You and me, always. ♡</p>
+ </section>
+
+ <footer class="foot">MADE ESPECIALLY FOR BABI · WITH LOVE ♡</footer>
+</main>
+
+<script>
+// 1. Show/Hide Password Helper
+function togglePassVisibility() {
+  const input = document.getElementById("babiPassword");
+  input.type = input.type === "password" ? "text" : "password";
+}
+
+// 2. Password Unlock (Case-insensitive check for "Engrkai" so mobile auto-caps won't break it)
+document.getElementById("passwordForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  const password = document.getElementById("babiPassword").value.trim();
+
+  if (password.toLowerCase() === "engrkai") {
+    document.body.classList.remove("locked");
+    document.getElementById("passwordGate").remove();
+    window.scrollTo(0, 0);
+    startHearts();
+    startMusic();
+  } else {
+    document.getElementById("passwordError").textContent =
+      "Oops, you already forgot? Try again, babi! ♡";
+    document.getElementById("babiPassword").value = "";
+    document.getElementById("babiPassword").focus();
+  }
+});
+
+// 3. Floating Hearts Generator
+function startHearts() {
+  const container = document.getElementById("heartsBg");
+  const icons = ["♡", "💗", "✿", "💕"];
+  setInterval(() => {
+    const heart = document.createElement("span");
+    heart.className = "floating-heart";
+    heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (14 + Math.random() * 16) + "px";
+    const duration = 6 + Math.random() * 5;
+    heart.style.animationDuration = duration + "s";
+    container.appendChild(heart);
+    setTimeout(() => heart.remove(), duration * 1000);
+  }, 700);
+}
+
+// 4. Built-in Gentle Music Box Melody (No external MP3 needed so it never breaks)
+let audioCtx = null;
+let musicInterval = null;
+let isPlaying = false;
+
+function playNote(freq, duration) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function startMusic() {
+  if (isPlaying) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!audioCtx) audioCtx = new AudioContext();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  // Sweet romantic music-box arpeggio (C - Am - F - G)
+  const melody = [
+    523.25, 659.25, 783.99, 659.25,
+    440.00, 523.25, 659.25, 523.25,
+    349.23, 440.00, 523.25, 440.00,
+    392.00, 493.88, 587.33, 493.88
+  ];
+  let step = 0;
+  isPlaying = true;
+  document.getElementById("musicBtn").textContent = "⏸ Pause Music";
+
+  musicInterval = setInterval(() => {
+    playNote(melody[step % melody.length], 1.1);
+    step++;
+  }, 550);
+}
+
+function stopMusic() {
+  isPlaying = false;
+  clearInterval(musicInterval);
+  document.getElementById("musicBtn").textContent = "🎵 Play Music";
+}
+
+function toggleMusic() {
+  if (isPlaying) stopMusic();
+  else startMusic();
+}
+
+// 5. Interactive Panels, Secrets, Quiz & Open When
+const panels = ['letter', 'secrets', 'quiz', 'surprise'];
+function showPanel(id) {
+  panels.forEach(p => document.getElementById(p).classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+const secrets = [
+  "You make ordinary days feel extraordinary. ♡",
+  "I hope you never doubt my love for you.",
+  "No matter how busy I am, you're always in my mind.",
+  "Miss na kita. Yung tipong hindi lang hug ang gusto ko. HEHEHE.",
+  "Warning: This message comes with unlimited kisses. Redeemable anytime, anywhere, preferably when we're alone. 🤭"
+];
+let secretIndex = 0;
+function nextSecret() {
+  document.getElementById('secretText').textContent = secrets[secretIndex++ % secrets.length];
+}
+
+let loveCount = 0;
+function sendLove() {
+  loveCount++;
+  document.getElementById('loveCount').textContent = 'Love sent: ' + loveCount;
+  document.getElementById('loveNote').textContent = loveCount >= 10
+    ? 'A million more hugs and kisses for you, Babi! 💗'
+    : 'Sending you another little hug! ♡';
+}
+
+const questions = [
+  {q: 'Who is the luckiest person in this relationship?', a: ['Me, obviously!', 'You, because you have me!', 'Both of us!'], correct: 2, reply: 'Correct! We are both lucky to have each other. 💗'},
+  {q: 'What is my favorite thing about you?', a: ['Your smile', 'Your beautiful heart', 'Everything about you'], correct: 2, reply: 'Exactly! There is no choosing just one.'},
+  {q: 'How long will I keep choosing you?', a: ['Only today', 'Until tomorrow', 'Every day, for as long as I can'], correct: 2, reply: 'That’s right, baby. Always ikaw. ❤️'}
+];
+let qIndex = 0;
+function startQuiz() {
+  qIndex = 0;
+  renderQuestion();
+}
+function renderQuestion() {
+  let q = questions[qIndex];
+  document.getElementById('question').textContent = 'Question ' + (qIndex + 1) + ': ' + q.q;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextQ').style.display = 'none';
+  let c = document.getElementById('choices');
+  c.innerHTML = '';
+  q.a.forEach((answer, i) => {
+    let b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = answer;
+    b.onclick = () => {
+      if (i === q.correct) {
+        c.querySelectorAll('button').forEach(x => x.disabled = true);
+        document.getElementById('feedback').textContent = q.reply;
+        document.getElementById('nextQ').style.display = 'inline-block';
+      } else {
+        document.getElementById('feedback').textContent = 'Hehe, try again, babi! 💕';
+      }
+    };
+    c.appendChild(b);
+  });
+}
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) {
+    document.getElementById('question').textContent = 'You passed my little love quiz!';
+    document.getElementById('choices').innerHTML = '💗 💗 💗';
+    document.getElementById('feedback').textContent = 'Your prize is unlimited love from me. I love you, Babi!';
+    document.getElementById('nextQ').style.display = 'none';
+  } else {
+    renderQuestion();
+  }
+}
+
+const openWhenMessages = {
+  miss: "I miss you too, babi! I wish I could hug and kiss you right now. 🥺❤️",
+  sad: "It's okay to have bad days, mahal. You don't have to be strong all the time. I'm always here for you. 🫂",
+  mad: "I'm sorry if I hurt you, babi. Your feelings will always matter to me. Can I make it up to you? Lambing nalang kita!",
+  sleep: "Close your eyes na baby. Imagine me kissing your forehead and holding you until you fall asleep. Goodnight! 🌙",
+  kiss: "KISS COUPON 💋 Redeemable for unlimited kisses and hugs. No expiration!",
+  naughty: "Ohhh, so this is the envelope you chose? 🤭 Come closer, babi. I owe you lots of kisses and extra cuddles. 😏"
+};
+
+function openWhen(key) {
+  document.getElementById("openWhenMessage").textContent = openWhenMessages[key];
+}
+</script>
+</body>
+</html>
